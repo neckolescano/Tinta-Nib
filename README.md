@@ -28,7 +28,7 @@ Skills are easy to write badly, though. A vague description means the skill neve
 
 **Tinta Nib is that check.** It's a focused editor for Agent Skills that:
 
-1. gives you a solid starting point from a template, or from a draft Claude writes for you,
+1. gets you from an idea to a first draft, even if you've never written a skill: answer a few plain questions, have Claude write it, or start from a template,
 2. checks every keystroke against Anthropic's skill rules and explains each problem in plain language,
 3. shows how much of Claude's context the skill will use, and
 4. exports the finished skill as a correctly structured `.zip` or folder, ready for Claude Code, claude.ai or the Claude API.
@@ -39,19 +39,51 @@ It runs entirely in the browser: no account, no server, and no data leaves the p
 
 | Step | What you do | What Nib does |
 |:----:|-------------|---------------|
-| **1. Start** | Pick a template from the Inkwell, start blank, or describe the skill in a sentence | Loads the template, or has Claude draft a complete skill from your description |
+| **1. Start** | Answer a few plain questions, describe the idea for Claude, or pick a template from the Inkwell | Builds a complete first draft from your answers, loads Claude's draft, or loads the template |
 | **2. Write** | Edit the name, the description, the instructions, and any reference files or scripts | Formats the `SKILL.md` frontmatter for you and turns the name into a valid folder name |
 | **3. Check** | Watch the Checks panel | Scores the skill from 0 to 100, lists errors and warnings with fixes, and measures its token cost |
 | **4. Ship** | Download the `.zip`, save to a folder, or copy `SKILL.md` | Builds the folder structure and shows install steps for each Claude product |
+
+## Start from an idea: no experience needed
+
+Most people who want a skill know *what* they want Claude to do, not how a skill file is written. Nib's **Start from an idea** panel offers two ways in.
+
+### Answer questions (works everywhere, no AI)
+
+Nib asks what a beginner can answer without knowing the format:
+
+| # | Question | Becomes |
+|---|----------|---------|
+| 01 | What should Claude do? | The skill's **name** (e.g. `turning-meeting-notes-action-items`) and the first line of its **description** |
+| 02 | What would you say to Claude when you need this? | The **trigger phrases** in the description, the words Claude matches to decide when to use the skill |
+| 03 | What are the steps, in order? | A numbered **Workflow** |
+| 04 | What should the result look like? | The **Output** section, and a "Produces…" line in the description |
+| 05 | Any rules or things to avoid? *(optional)* | A **Rules** list |
+| 06 | Paste an example of a good result *(optional)* | `reference/example.md`, linked from the instructions so Claude reads it only when needed |
+
+Nib turns the answers into a skill that follows the rules: it writes the description in third person ("Turns the user's meeting notes…" rather than "my notes"), makes the name a hyphenated gerund, adds a "Use when…" clause, and numbers the steps. A typical set of answers scores **100** on the first try.
+
+### Ask Claude to write it (works everywhere)
+
+- **Inside claude.ai**, Claude drafts the skill directly in the page, using the viewer's own Claude plan.
+- **On the public site**, Nib uses a three-step copy-and-paste flow that needs no API key:
+  1. **Copy prompt**: Nib builds a prompt containing the idea plus every skill-authoring rule.
+  2. **Send it to Claude** in any Claude chat or app.
+  3. **Paste Claude's reply**: Nib finds the skill in it, whether Claude answered with JSON (bare, fenced, or surrounded by chat text) or with a plain `SKILL.md`.
+
+The same flow can also **improve an existing skill**: Nib sends the current skill to Claude to tighten it and fix rule violations.
+
+Either path ends in the same editor, where the live checks show anything left to fix.
 
 ## Features
 
 | | Feature | Details |
 |---|---------|---------|
+| ◇ | **Guided mode** | Six plain-language questions build a complete, rule-following skill; no AI and no prior knowledge needed |
 | ✓ | **Live rule checks** | Around 20 checks based on Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), re-run on every keystroke |
 | ◎ | **Quality score** | A 0–100 score with errors and warnings ranked by severity, so you know what to fix first |
 | ▤ | **Token meter** | Splits the skill's cost into what is *always loaded*, what loads *when the skill triggers*, and what sits *in extra files* until needed |
-| ✎ | **Draft with Claude** | Describe a skill in plain language and get a full draft, or have Claude trim a bloated one *(available when Nib runs inside claude.ai)* |
+| ✎ | **Ask Claude** | Claude drafts or improves the skill: directly inside claude.ai, or through copy prompt → paste reply on any host |
 | ▦ | **Multi-file skills** | Add reference docs, scripts and assets; Nib checks that each one is linked from `SKILL.md` |
 | ⇩ | **Export** | `.zip` download, direct save to a skills folder (Chrome and Edge), or copy `SKILL.md` to the clipboard |
 | ◐ | **Light and dark themes** | Follows the system setting |
@@ -142,6 +174,9 @@ Tinta-Nib/
 - **No dependencies.** The app is a single HTML file in vanilla JavaScript, with no framework, bundler or package install.
 - **Zip encoder written from scratch.** Exports use a small ZIP writer (stored entries, CRC-32, UTF-8 file names) instead of a library. Its output is verified with Python's `zipfile`.
 - **Safe template embedding.** Templates are bundled as JSON at build time, with `<` escaped so file contents can't break out of the `<script>` tag. All user and template text is rendered with `textContent`, never as HTML.
+- **Rule-aware generation without AI.** Guided mode turns plain answers into a skill with small, readable heuristics: verb detection and conjugation (*turn → turning / turns*), stop-word removal for the name, first-person to third-person rewriting for the description, and list cleanup for steps and rules.
+- **Forgiving reply parser.** Claude's pasted reply is searched for a JSON object (bare, inside a code fence, or surrounded by prose), with a fallback to a raw `SKILL.md` with frontmatter.
+- **No lost work.** Any action that would replace a skill you've edited asks for a second click first.
 - **Valid YAML frontmatter.** Descriptions containing colons, quotes or other special characters are quoted and escaped automatically.
 - **Works in two environments.** As a standalone page it downloads with a blob link and saves through the File System Access API. Inside claude.ai it uses the host's download and Claude-drafting capabilities, and detects which ones are available.
 - **Accessible.** Keyboard-operable tabs and controls, visible focus states, live regions for status messages, and support for reduced motion.

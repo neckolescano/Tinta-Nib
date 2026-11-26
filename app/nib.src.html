@@ -85,12 +85,34 @@ textarea { resize: vertical; }
 .mono, textarea.mono, input.mono { font-family: var(--mono); font-size: 13px; }
 #body { min-height: 340px; tab-size: 2; }
 
-.ai { border: 1px dashed var(--accent); background: var(--accent-soft); border-radius: var(--r); padding: 14px; }
-.ai h2 { font: 600 16px var(--display); margin: 0 0 4px; }
-.ai p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
-.ai .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.ai textarea { background: var(--panel); min-height: 70px; }
-.ai .status { font-size: 13px; color: var(--muted); align-self: center; }
+/* "Start from an idea": the beginner path, drawn like a sketchbook page with a dashed ink border */
+.idea { border: 1px dashed var(--accent); background: var(--panel); border-radius: var(--r); }
+.idea > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.idea > summary::-webkit-details-marker { display: none; }
+.idea > summary h2 { font: 600 19px var(--display); margin: 0; }
+.idea > summary .hand { font: 600 19px/1 var(--hand); color: var(--accent); }
+.idea > summary .toggle { margin-left: auto; font: 12px var(--mono); color: var(--muted); }
+.idea[open] > summary .toggle::after { content: "Hide"; }
+.idea:not([open]) > summary .toggle::after { content: "Show"; }
+.idea .idea-body { padding: 0 16px 16px; }
+.idea .lead { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); max-width: 62ch; }
+.idea .tabs { margin: 0 0 14px; scrollbar-width: none; }
+.idea textarea, .idea input[type=text] { background: var(--bg); }
+.idea .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.idea .status { font-size: 13px; color: var(--muted); }
+.idea .status.err { color: var(--bad); }
+ol.qs { list-style: none; counter-reset: q; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+ol.qs > li { counter-increment: q; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; }
+ol.qs > li::before { content: counter(q, decimal-leading-zero); font: 500 12px/22px var(--mono); color: var(--accent); }
+ol.qs > li > * { grid-column: 2; }
+ol.qs label, ol.manual b { font-weight: 600; font-size: 13.5px; display: block; margin-bottom: 6px; }
+ol.qs .hint { font-size: 12.5px; color: var(--muted); margin: 5px 0 0; }
+.opt { font: 400 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-left: 6px; }
+ol.manual { padding-left: 20px; margin: 12px 0 0; display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+ol.manual p { margin: 0; color: var(--muted); }
+ol.manual a { color: var(--accent); }
+#prompt-fallback { margin-top: 8px; min-height: 120px; }
+.note-claude { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
 
 .files-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .files-head h2 { font: 600 15px var(--text); margin: 0; }
@@ -174,18 +196,94 @@ footer a { color: var(--accent); }
 
   <div class="grid">
     <section class="stack" aria-label="Editor">
-      <div class="ai" id="ai" hidden>
-        <h2>Draft with Claude</h2>
-        <p>Describe the skill in plain words. Claude writes a first draft that follows the rules on the right. Uses your own Claude usage.</p>
-        <label class="eyebrow" for="ai-idea">Your idea</label>
-        <textarea id="ai-idea" placeholder="e.g. A skill that turns my meeting transcripts into action items with owners and due dates, in a table."></textarea>
-        <div class="row">
-          <button id="btn-draft" type="button" class="primary small">Draft skill</button>
-          <button id="btn-trim" type="button" class="small">Trim the current skill</button>
-          <button id="btn-stop" type="button" class="small ghost" hidden>Stop</button>
-          <span class="status" id="ai-status" aria-live="polite"></span>
+      <details class="idea" id="idea" open>
+        <summary><h2>Start from an idea</h2><span class="hand">no experience needed</span><span class="toggle" aria-hidden="true"></span></summary>
+        <div class="idea-body">
+          <p class="lead">Have an idea but not sure how to write a skill? Answer a few plain questions, or let Claude write it for you. Either way, Nib's checks take care of the rules.</p>
+          <div class="tabs" role="tablist" aria-label="Ways to start from an idea">
+            <button class="tab" role="tab" type="button" id="itab-guided" aria-selected="true" aria-controls="ipane-guided">Answer questions</button>
+            <button class="tab" role="tab" type="button" id="itab-claude" aria-selected="false" aria-controls="ipane-claude">Ask Claude to write it</button>
+          </div>
+
+          <div id="ipane-guided" role="tabpanel" aria-labelledby="itab-guided">
+            <ol class="qs">
+              <li>
+                <label for="q-task">What should Claude do?</label>
+                <input type="text" id="q-task" placeholder="Turn meeting notes into a list of action items">
+                <p class="hint">One sentence, starting with a verb.</p>
+              </li>
+              <li>
+                <label for="q-trigger">What would you say to Claude when you need this?</label>
+                <textarea id="q-trigger" rows="2" placeholder="here are my meeting notes, what are the action items, who needs to do what"></textarea>
+                <p class="hint">A few phrases, separated by commas. Claude uses these to know when to start the skill.</p>
+              </li>
+              <li>
+                <label for="q-steps">What are the steps, in order?</label>
+                <textarea id="q-steps" rows="4" placeholder="Read the notes and find every task or decision&#10;Find who owns each task&#10;Find the due date, or mark it as missing"></textarea>
+                <p class="hint">One step per line.</p>
+              </li>
+              <li>
+                <label for="q-output">What should the result look like?</label>
+                <textarea id="q-output" rows="2" placeholder="A table with columns Task, Owner and Due date, then a short follow-up email."></textarea>
+              </li>
+              <li>
+                <label for="q-rules">Any rules or things to avoid? <span class="opt">optional</span></label>
+                <textarea id="q-rules" rows="3" placeholder="Never guess an owner; write Unassigned&#10;Write dates as YYYY-MM-DD"></textarea>
+                <p class="hint">One rule per line.</p>
+              </li>
+              <li>
+                <label for="q-example">Paste an example of a good result <span class="opt">optional</span></label>
+                <textarea id="q-example" class="mono" rows="3" placeholder="| Task | Owner | Due date |&#10;|------|-------|----------|&#10;| Send the budget | Ana | 2026-12-05 |"></textarea>
+                <p class="hint">Saved as a reference file that Claude reads only when it needs it.</p>
+              </li>
+            </ol>
+            <div class="row">
+              <button id="btn-guided" type="button" class="primary small">Build my skill</button>
+              <span class="status" id="guided-status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div id="ipane-claude" role="tabpanel" aria-labelledby="itab-claude" hidden>
+            <label class="eyebrow" for="ai-idea">Your idea, in plain words</label>
+            <textarea id="ai-idea" rows="3" placeholder="I want Claude to turn my meeting notes into action items with who does what and by when, in a table."></textarea>
+
+            <div id="ai-direct" hidden>
+              <div class="row">
+                <button id="btn-draft" type="button" class="primary small">Draft skill</button>
+                <button id="btn-trim" type="button" class="small">Improve my current skill</button>
+                <button id="btn-stop" type="button" class="small ghost" hidden>Stop</button>
+                <span class="status" id="ai-status" aria-live="polite"></span>
+              </div>
+              <p class="note-claude">Claude writes the draft right here, using your own Claude usage.</p>
+            </div>
+
+            <ol class="manual" id="ai-manual">
+              <li>
+                <b>Copy the prompt</b>
+                <p>It includes your idea and all the skill rules, so Claude knows exactly what to write.</p>
+                <div class="row">
+                  <button id="btn-copy-draft" type="button" class="primary small">Copy prompt</button>
+                  <button id="btn-copy-trim" type="button" class="small">Copy prompt to improve my current skill</button>
+                </div>
+                <span class="status" id="copy-status" aria-live="polite"></span>
+                <textarea id="prompt-fallback" class="mono" readonly hidden aria-label="Prompt to copy"></textarea>
+              </li>
+              <li>
+                <b>Send it to Claude</b>
+                <p>Open a new chat at <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a> or in any Claude app, paste the prompt and send it.</p>
+              </li>
+              <li>
+                <b>Paste Claude's reply here</b>
+                <textarea id="ai-reply" class="mono" rows="4" placeholder="Paste Claude's whole reply. Nib finds the skill in it."></textarea>
+                <div class="row">
+                  <button id="btn-load-reply" type="button" class="primary small">Load into Nib</button>
+                  <span class="status" id="reply-status" aria-live="polite"></span>
+                </div>
+              </li>
+            </ol>
+          </div>
         </div>
-      </div>
+      </details>
 
       <div class="panel stack">
         <div class="field">
@@ -648,15 +746,28 @@ footer a { color: var(--accent); }
 - Use a short numbered workflow and a checklist where steps matter. Forward slashes in all paths.`;
   const SHAPE = `Reply with only a JSON object: {"name": string, "description": string, "body": string, "files": [{"path": string, "content": string}]}. "body" is the SKILL.md content after the frontmatter. "files" may be empty.`;
 
+  const draftPrompt = (idea) => `Write a new Agent Skill for Claude from this idea.\n\nIdea:\n${idea.slice(0, 6000)}\n\n${RULES}\n\n${SHAPE}`;
+  const trimPrompt = (current) => `Tighten this Agent Skill. Remove filler and anything Claude already knows, fix rule violations, move long sections from the body into reference files, and keep every concrete instruction, command, and user-specific rule. Do not invent new facts.\n\nCurrent skill (JSON):\n${current}\n\n${RULES}\n\n${SHAPE}`;
+  const currentJson = () => JSON.stringify({ name: state.name, description: state.description, body: state.body, files: state.files });
+
+  /* Two-click guard before replacing work the user has changed. Returns true when it is OK to proceed. */
+  function confirmReplace(btn) {
+    if (!isDirty() || btn.dataset.armed === "1") { btn.dataset.armed = ""; if (btn.dataset.label) btn.textContent = btn.dataset.label; return true; }
+    btn.dataset.label = btn.textContent; btn.dataset.armed = "1"; btn.textContent = "Replace my current skill?";
+    setTimeout(() => { if (btn.dataset.armed === "1") { btn.dataset.armed = ""; btn.textContent = btn.dataset.label; } }, 5000);
+    return false;
+  }
+  function setStatus(el, msg, isErr) { el.textContent = msg; el.classList.toggle("err", !!isErr); }
+
   let ctl = null;
   function setBusy(busy, msg) {
     $("#btn-draft").disabled = busy; $("#btn-trim").disabled = busy; $("#btn-stop").hidden = !busy;
     $("#ai-status").textContent = msg || "";
   }
-  function applyDraft(d) {
-    if (!d || typeof d !== "object") throw { code: "invalid_json" };
+  function applyDraft(d, tpl) {
+    if (!d || typeof d !== "object" || !(d.name || d.description || d.body)) throw { code: "invalid_json" };
     state = {
-      tpl: "ai",
+      tpl: tpl || "ai",
       name: String(d.name || "").slice(0, 64),
       description: String(d.description || ""),
       body: String(d.body || ""),
@@ -682,22 +793,179 @@ footer a { color: var(--accent); }
       $("#tab-checks").click();
     } catch (e) {
       if (e && e.code === "cancelled") { setBusy(false, "Stopped."); return; }
-      if (e && (e.code === "not_granted" || e.code === "sampling_disabled")) $("#ai").hidden = true;
+      if (e && (e.code === "not_granted" || e.code === "sampling_disabled")) { $("#ai-direct").hidden = true; $("#ai-manual").hidden = false; }
       setBusy(false, errCopy(e));
     }
   }
   $("#btn-stop").addEventListener("click", () => ctl && ctl.abort());
-  $("#btn-draft").addEventListener("click", () => {
+  $("#btn-draft").addEventListener("click", (ev) => {
     const idea = $("#ai-idea").value.trim();
     if (idea.length < 12) { $("#ai-status").textContent = "Describe the skill in a sentence or two first."; $("#ai-idea").focus(); return; }
-    ask(`Write a new Agent Skill for Claude from this idea.\n\nIdea:\n${idea.slice(0, 6000)}\n\n${RULES}\n\n${SHAPE}`, "Drafting");
+    if (!confirmReplace(ev.currentTarget)) return;
+    ask(draftPrompt(idea), "Drafting");
   });
   $("#btn-trim").addEventListener("click", () => {
-    const current = JSON.stringify({ name: state.name, description: state.description, body: state.body, files: state.files });
+    const current = currentJson();
     if (current.length > 200000) { $("#ai-status").textContent = "The skill is too large to send. Remove some files first."; return; }
-    ask(`Tighten this Agent Skill. Remove filler and anything Claude already knows, fix rule violations, move long sections from the body into reference files, and keep every concrete instruction, command, and user-specific rule. Do not invent new facts.\n\nCurrent skill (JSON):\n${current}\n\n${RULES}\n\n${SHAPE}`, "Trimming");
+    ask(trimPrompt(current), "Improving");
   });
-  sampleP.then((s) => { if (s) $("#ai").hidden = false; });
+  // Inside claude.ai, Claude writes the draft directly; everywhere else, the copy-and-paste flow is shown.
+  sampleP.then((s) => { if (s) { $("#ai-direct").hidden = false; $("#ai-manual").hidden = true; } });
+
+  /* ---------- copy prompt / paste reply (works on any host) ---------- */
+  function copyPrompt(text) {
+    const status = $("#copy-status"), fb = $("#prompt-fallback");
+    const showFallback = () => { fb.hidden = false; fb.value = text; fb.focus(); fb.select(); setStatus(status, "Copying was blocked. The prompt is selected below: press Ctrl+C (or ⌘C)."); };
+    try {
+      navigator.clipboard.writeText(text).then(() => { fb.hidden = true; setStatus(status, "Copied. Now paste it into a new Claude chat."); }, showFallback);
+    } catch { showFallback(); }
+  }
+  $("#btn-copy-draft").addEventListener("click", () => {
+    const idea = $("#ai-idea").value.trim();
+    if (idea.length < 12) { setStatus($("#copy-status"), "Write your idea in a sentence or two first.", true); $("#ai-idea").focus(); return; }
+    copyPrompt(draftPrompt(idea));
+  });
+  $("#btn-copy-trim").addEventListener("click", () => {
+    if (!state.body.trim() && !state.description.trim()) { setStatus($("#copy-status"), "There's no skill to improve yet.", true); return; }
+    copyPrompt(trimPrompt(currentJson()));
+  });
+
+  /* Find a skill in whatever Claude replied: a JSON object (bare, fenced, or inside prose) or a raw SKILL.md. */
+  function parseReply(text) {
+    const t = text.trim();
+    const tries = [t];
+    const a = t.indexOf("{"), b = t.lastIndexOf("}");
+    if (a >= 0 && b > a) tries.push(t.slice(a, b + 1));
+    const fence = t.match(/```(?:json)?\s*\n([\s\S]*?)\n```/);
+    if (fence) tries.push(fence[1]);
+    for (const s of tries) {
+      try { const v = JSON.parse(s); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {}
+    }
+    const md = t.match(/(?:^|\n)---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
+    if (md) {
+      const fm = {};
+      md[1].split("\n").forEach((line) => { const i = line.indexOf(":"); if (i > 0) fm[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^["']|["']$/g, ""); });
+      if (fm.name || fm.description) return { name: fm.name || "", description: fm.description || "", body: md[2].replace(/\n```\s*$/, "\n"), files: [] };
+    }
+    return null;
+  }
+  $("#btn-load-reply").addEventListener("click", (ev) => {
+    const status = $("#reply-status");
+    const text = $("#ai-reply").value;
+    if (!text.trim()) { setStatus(status, "Paste Claude's reply first.", true); $("#ai-reply").focus(); return; }
+    const d = parseReply(text);
+    if (!d) { setStatus(status, "Couldn't find a skill in that reply. Make sure you pasted all of it, or ask Claude to reply with the JSON only.", true); return; }
+    if (!confirmReplace(ev.currentTarget)) return;
+    try { applyDraft(d, "ai"); } catch { setStatus(status, "That reply has no name, description or instructions.", true); return; }
+    setStatus(status, "Loaded. See the results in Checks.");
+    $("#tab-checks").click();
+  });
+
+  /* ---------- guided mode: five questions -> a skill, no AI ---------- */
+  const STOP = new Set("a an the my our your their this that these those into to of for and or with from in on at by as is are be it its claude please some any all".split(" "));
+  const VERB = /^(turn|make|write|create|build|draft|review|check|summari[sz]e|convert|generate|plan|analy[sz]e|extract|find|fix|format|translate|organi[sz]e|clean|sort|track|prepare|design|edit|update|test|explain|answer|compare|scan|collect|send|reply|schedule|rewrite|score|grade|tag|label|list|map|merge|split|rename|resize|compress|render|animate|record|calculate|estimate|audit|document|refactor|set|get|run|log|ship|cut|read|draw|sketch|teach|quiz|remind|research|outline|proofread|optimi[sz]e|monitor|validate|parse|scrape|crawl|import|export|backup|deploy|publish|post|respond)$/;
+  // "Turns" / "creates" -> base verb, so it can become "turning" or "creates" correctly.
+  const baseVerb = (w) => (VERB.test(w) ? w : /es$/.test(w) && VERB.test(w.slice(0, -2)) ? w.slice(0, -2) : /s$/.test(w) && VERB.test(w.slice(0, -1)) ? w.slice(0, -1) : null);
+  function gerund(w) {
+    const irr = { be: "being", see: "seeing", go: "going", do: "doing", run: "running", set: "setting", get: "getting", put: "putting", cut: "cutting", plan: "planning", map: "mapping", log: "logging", scan: "scanning", ship: "shipping", tag: "tagging", quiz: "quizzing", split: "splitting" };
+    if (/ing$/.test(w)) return w;
+    if (irr[w]) return irr[w];
+    if (/ie$/.test(w)) return w.slice(0, -2) + "ying";
+    if (/[^aeiouy]e$/.test(w)) return w.slice(0, -1) + "ing";
+    return w + "ing";
+  }
+  function thirdPerson(w) {
+    const irr = { have: "has", be: "is", do: "does", go: "goes" };
+    if (irr[w]) return irr[w];
+    if (/(s|sh|ch|x|z|o)$/.test(w)) return w + "es";
+    if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies";
+    return w + "s";
+  }
+  const cleanTask = (t) => t.trim()
+    .replace(/^(i want|i'd like|i would like|i need)\s+(claude|it|you)\s+to\s+/i, "")
+    .replace(/^(claude|it|you)\s+(should|will|can|must)\s+/i, "")
+    .replace(/^(to|please)\s+/i, "")
+    .replace(/[.!\s]+$/, "");
+  const lines = (s) => s.split(/\n+/).map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+  const sentence = (s) => { const v = s.trim().replace(/\s+/g, " "); return v ? v[0].toUpperCase() + v.slice(1) + (/[.!?]$/.test(v) ? "" : ".") : ""; };
+
+  function slugFrom(task) {
+    const words = task.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(Boolean);
+    const out = [];
+    words.forEach((w, i) => { const v = i === 0 && baseVerb(w); if (v) out.push(gerund(v)); else if (!STOP.has(w)) out.push(w); });
+    let s = out.slice(0, 5).join("-").replace(/claude|anthropic/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
+    while (s.length > 64) s = s.split("-").slice(0, -1).join("-");
+    return s || "my-skill";
+  }
+
+  // The description is read about the user, so "my notes" becomes "the user's notes".
+  const aboutUser = (s) => s.replace(/\bmy\b/gi, "the user's").replace(/\bmine\b/gi, "the user's").replace(/\b(me|I)\b/g, "the user");
+  function buildFromAnswers(a) {
+    const task = cleanTask(a.task);
+    const title = sentence(task.replace(/\bmy\s+/gi, "")).replace(/\.$/, "");
+    const words = task.split(/\s+/);
+    const verb = baseVerb(words[0].toLowerCase());
+    const rest = words.length > 1 ? " " + words.slice(1).join(" ") : "";
+    const base = verb ? verb + rest : task[0].toLowerCase() + task.slice(1);
+    const descLead = verb ? thirdPerson(verb) + rest : base;
+
+    const triggers = a.trigger.split(/[,;\n]+/).map((s) => s.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")).filter(Boolean).slice(0, 6);
+    let when = verb ? `Use when the user asks to ${base.replace(/\b(my|mine)\b/gi, "their").replace(/\b(me|I)\b/g, "them")}` : "Use when the user asks for this";
+    if (triggers.length) {
+      const q = triggers.map((t) => `"${t}"`);
+      when += `, or says something like ${q.length > 1 ? q.slice(0, -1).join(", ") + " or " + q[q.length - 1] : q[0]}`;
+    }
+    const out1 = a.output.trim().split(/(?<=[.!?])\s/)[0].replace(/[.!?]$/, "");
+    const produces = out1 && out1.length <= 140 ? ` Produces ${out1[0].toLowerCase() + out1.slice(1)}.` : "";
+    let description = aboutUser(sentence(descLead) + produces) + " " + when + ".";
+    if (description.length > 1024) description = description.slice(0, 1020).replace(/\s+\S*$/, "") + "…";
+
+    const name = slugFrom(task);
+    const steps = lines(a.steps);
+    const rules = lines(a.rules);
+    let body = `# ${title}\n\n## Workflow\n`;
+    body += (steps.length ? steps : ["Read what the user provided.", `${title}.`, "Present the result in the format below."])
+      .map((s, i) => `${i + 1}. ${sentence(s)}`).join("\n") + "\n";
+    body += `\n## Output\n${a.output.trim() ? sentence(a.output) : "Describe what the finished result looks like."}\n`;
+    if (rules.length) body += `\n## Rules\n${rules.map((r) => `- ${sentence(r)}`).join("\n")}\n`;
+    const files = [];
+    if (a.example.trim()) {
+      body += `\n## Example\nBefore answering, read [reference/example.md](reference/example.md) and match its structure and level of detail.\n`;
+      files.push({ path: "reference/example.md", content: `# Example of a good result\n\n${a.example.trim()}\n` });
+    }
+    return { name, description, body, files };
+  }
+
+  const answers = () => ({ task: $("#q-task").value, trigger: $("#q-trigger").value, steps: $("#q-steps").value, output: $("#q-output").value, rules: $("#q-rules").value, example: $("#q-example").value });
+  $("#btn-guided").addEventListener("click", (ev) => {
+    const status = $("#guided-status");
+    const a = answers();
+    if (cleanTask(a.task).length < 6) { setStatus(status, "Answer question 1 first: what should Claude do?", true); $("#q-task").focus(); return; }
+    if (!confirmReplace(ev.currentTarget)) return;
+    applyDraft(buildFromAnswers(a), "guided");
+    const left = runChecks().filter((c) => c.level !== "pass").length;
+    setStatus(status, left ? `Skill built. ${left} suggestion${left > 1 ? "s" : ""} in Checks will make it better.` : "Skill built and ready to ship. Download it with Download .zip.");
+    $("#tab-checks").click();
+  });
+
+  /* idea panel: tabs, remembered open/closed state and answers */
+  const ITABS = ["guided", "claude"];
+  ITABS.forEach((id) => $(`#itab-${id}`).addEventListener("click", () => {
+    ITABS.forEach((o) => { $(`#itab-${o}`).setAttribute("aria-selected", String(o === id)); $(`#ipane-${o}`).hidden = o !== id; });
+  }));
+  const IDEA_KEY = "tinta-nib-idea-v1";
+  const ideaFields = ["q-task", "q-trigger", "q-steps", "q-output", "q-rules", "q-example", "ai-idea"];
+  try {
+    const saved = JSON.parse(localStorage.getItem(IDEA_KEY) || "null");
+    if (saved) { ideaFields.forEach((id) => { if (typeof saved[id] === "string") document.getElementById(id).value = saved[id]; }); if (saved.open === false) $("#idea").open = false; }
+  } catch {}
+  let ideaTimer;
+  const saveIdea = () => { clearTimeout(ideaTimer); ideaTimer = setTimeout(() => {
+    const v = { open: $("#idea").open }; ideaFields.forEach((id) => { v[id] = document.getElementById(id).value; });
+    try { localStorage.setItem(IDEA_KEY, JSON.stringify(v)); } catch {}
+  }, 400); };
+  ideaFields.forEach((id) => document.getElementById(id).addEventListener("input", saveIdea));
+  $("#idea").addEventListener("toggle", saveIdea);
 
   /* ---------- boot ---------- */
   const draft = store.get();
