@@ -1,0 +1,712 @@
+<title>Tinta Nib</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a drafting sheet from Tinta Studio. Editor on the left, the inked skill (checks / preview / install) on the right.
+   Palette and type follow the Nicho.dev / Tinta Studio site: paper, ink, red marking pen. */
+:root {
+  --bg: #f3f1ec;
+  --panel: #fbfaf7;
+  --sunk: #e9e6df;
+  --fg: #161b26;
+  --muted: #5c6270;
+  --line: #d5d1c8;
+  --grid: rgba(22, 27, 38, .045);
+  --accent: #c4432d;
+  --accent-fg: #ffffff;
+  --accent-soft: #f6e3de;
+  --ok: #2b7a4b;
+  --warn: #9a5b07;
+  --warn-soft: #f6ead3;
+  --bad: #a3261a;
+  --bad-soft: #f5dcd7;
+  --yaml: #8a4b12;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --text: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --hand: "Caveat", "Segoe Print", cursive;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --panel: #181c23; --sunk: #1f242d; --fg: #ece9e2; --muted: #9aa0ab;
+    --line: #2d323c; --grid: rgba(236, 233, 226, .035); --accent: #e8664d; --accent-fg: #12151b; --accent-soft: #33201d;
+    --ok: #6cc28a; --warn: #e9b055; --warn-soft: #3a2e17; --bad: #ff8a7a; --bad-soft: #3d1c18; --yaml: #e9b055;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #181c23; --sunk: #1f242d; --fg: #ece9e2; --muted: #9aa0ab;
+  --line: #2d323c; --grid: rgba(236, 233, 226, .035); --accent: #e8664d; --accent-fg: #12151b; --accent-soft: #33201d;
+  --ok: #6cc28a; --warn: #e9b055; --warn-soft: #3a2e17; --bad: #ff8a7a; --bad-soft: #3d1c18; --yaml: #e9b055;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg); color: var(--fg); font: 15px/1.5 var(--text);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.kick { font: 500 12px/1 var(--mono); letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
+.kick b { color: var(--accent); font-weight: 500; }
+.brand .note { font: 600 22px/1 var(--hand); color: var(--accent); margin-left: 10px; letter-spacing: 0; white-space: nowrap; }
+.wrap { max-width: 1360px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.brand h1 { font: 700 40px/1 var(--display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.brand h1 span { color: var(--accent); }
+.brand p { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: 500 14px/1 var(--text); border-radius: 8px; padding: 10px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+button.ghost { background: transparent; }
+button.small { padding: 6px 10px; font-size: 13px; }
+button:disabled { opacity: .55; cursor: progress; }
+
+.templates { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 20px; }
+.tpl { flex: 0 0 auto; text-align: left; padding: 10px 12px; min-width: 170px; max-width: 220px; line-height: 1.3; }
+.tpl b { display: block; font-size: 14px; }
+.tpl small { color: var(--muted); font-size: 12px; }
+.tpl[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.eyebrow { font: 600 11px/1 var(--text); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.field label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.field label .count { font: 400 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.field label .count.over { color: var(--bad); font-weight: 500; }
+.field .hint { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+input[type=text], textarea, select { width: 100%; font: 14px/1.5 var(--text); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+textarea { resize: vertical; }
+.mono, textarea.mono, input.mono { font-family: var(--mono); font-size: 13px; }
+#body { min-height: 340px; tab-size: 2; }
+
+.ai { border: 1px dashed var(--accent); background: var(--accent-soft); border-radius: var(--r); padding: 14px; }
+.ai h2 { font: 600 16px var(--display); margin: 0 0 4px; }
+.ai p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.ai .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.ai textarea { background: var(--panel); min-height: 70px; }
+.ai .status { font-size: 13px; color: var(--muted); align-self: center; }
+
+.files-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.files-head h2 { font: 600 15px var(--text); margin: 0; }
+.file { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.file summary { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--sunk); cursor: pointer; font: 13px var(--mono); list-style: none; }
+.file summary::-webkit-details-marker { display: none; }
+.file summary .lines { margin-left: auto; color: var(--muted); font-size: 12px; }
+.file .inner { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.file .inner .row { display: flex; gap: 8px; }
+.file .inner .row input { flex: 1; min-width: 0; }
+.file textarea { min-height: 180px; }
+.empty-files { font-size: 13px; color: var(--muted); margin: 0; }
+
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: -4px 0 14px; overflow-x: auto; }
+.tab { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 10px 12px; color: var(--muted); white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.tab .pill { margin-left: 6px; }
+.right { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 900px) { .right { position: static; } }
+pre.preview { margin: 0; background: var(--sunk); border-radius: 8px; padding: 14px; font: 12.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; max-height: 68vh; overflow: auto; }
+pre.preview .fm { color: var(--yaml); }
+.meter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.meter div { background: var(--sunk); border-radius: 8px; padding: 8px 10px; }
+.meter b { display: block; font: 600 18px var(--mono); font-variant-numeric: tabular-nums; }
+.meter span { font-size: 11.5px; color: var(--muted); }
+
+.tree { font: 13px/1.8 var(--mono); background: var(--sunk); border-radius: 8px; padding: 12px 14px; margin: 0 0 12px; overflow-x: auto; white-space: pre; }
+.tree .dir { color: var(--accent); font-weight: 500; }
+.tree .note { color: var(--muted); }
+
+.score { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.score .ring { width: 58px; height: 58px; flex: 0 0 auto; }
+.score .ring circle { fill: none; stroke-width: 6; }
+.score .ring .track { stroke: var(--sunk); }
+.score .ring .val { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray .3s; }
+.score .ring text { font: 600 16px var(--mono); fill: var(--fg); }
+.score p { margin: 0; font-size: 13px; color: var(--muted); }
+.score p b { color: var(--fg); font-size: 15px; display: block; }
+ul.checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+ul.checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13.5px; background: var(--sunk); }
+ul.checks li .ic { font: 600 13px var(--mono); text-align: center; line-height: 22px; border-radius: 6px; height: 22px; }
+ul.checks li.pass .ic { color: var(--ok); }
+ul.checks li.warn { background: var(--warn-soft); }
+ul.checks li.warn .ic { color: var(--warn); }
+ul.checks li.fail { background: var(--bad-soft); }
+ul.checks li.fail .ic { color: var(--bad); }
+ul.checks li small { display: block; color: var(--muted); font-size: 12.5px; }
+.pill { display: inline-block; font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 99px; background: var(--sunk); color: var(--muted); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+
+.install h3 { font: 600 14px var(--text); margin: 14px 0 6px; }
+.install h3:first-child { margin-top: 0; }
+.install ol { margin: 0; padding-left: 20px; font-size: 13.5px; }
+.install li { margin: 3px 0; }
+.install code { font: 12.5px var(--mono); background: var(--sunk); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+.install p { font-size: 13.5px; margin: 6px 0; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 14px; max-width: calc(100vw - 32px); z-index: 20; }
+footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); }
+footer a { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <p class="kick"><b>T-100</b> · Tinta Studio · Tools</p>
+      <h1>Tinta <span>Nib</span><span class="note" aria-hidden="true">where ideas become ink</span></h1>
+      <p>A nib is the point where ink becomes a line. Nib turns an idea into a lean Agent Skill for Claude, checks it against Anthropic's authoring rules as you write, and hands you a folder ready to install.</p>
+    </div>
+    <div class="actions">
+      <button id="btn-copy" type="button">Copy SKILL.md</button>
+      <button id="btn-folder" type="button" hidden>Save to folder</button>
+      <button id="btn-zip" type="button" class="primary">Download .zip</button>
+    </div>
+  </header>
+
+  <p class="eyebrow">Start from the Inkwell</p>
+  <div class="templates" id="templates" role="group" aria-label="Templates"></div>
+
+  <div class="grid">
+    <section class="stack" aria-label="Editor">
+      <div class="ai" id="ai" hidden>
+        <h2>Draft with Claude</h2>
+        <p>Describe the skill in plain words. Claude writes a first draft that follows the rules on the right. Uses your own Claude usage.</p>
+        <label class="eyebrow" for="ai-idea">Your idea</label>
+        <textarea id="ai-idea" placeholder="e.g. A skill that turns my meeting transcripts into action items with owners and due dates, in a table."></textarea>
+        <div class="row">
+          <button id="btn-draft" type="button" class="primary small">Draft skill</button>
+          <button id="btn-trim" type="button" class="small">Trim the current skill</button>
+          <button id="btn-stop" type="button" class="small ghost" hidden>Stop</button>
+          <span class="status" id="ai-status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="panel stack">
+        <div class="field">
+          <label for="name">Name <span class="count" id="name-count">0/64</span></label>
+          <input type="text" id="name" class="mono" autocomplete="off" spellcheck="false" placeholder="processing-invoices">
+          <p class="hint">Lowercase letters, numbers and hyphens. Becomes the folder name. A verb + -ing reads best: <code>reviewing-prs</code>.</p>
+        </div>
+        <div class="field">
+          <label for="description">Description <span class="count" id="desc-count">0/1024</span></label>
+          <textarea id="description" rows="3" placeholder="Extracts line items and totals from invoice PDFs into a spreadsheet. Use when the user uploads invoices or asks to process, total, or reconcile bills."></textarea>
+          <p class="hint">The only part Claude always sees. Say what it does and <b>when to use it</b>, in third person, with the words people will actually type.</p>
+        </div>
+        <div class="field">
+          <label for="body">Instructions (SKILL.md body) <span class="count" id="body-count">0 lines</span></label>
+          <textarea id="body" class="mono" spellcheck="false" placeholder="# Title&#10;&#10;## Workflow&#10;1. ..."></textarea>
+          <p class="hint">Only what Claude wouldn't know on its own. Move long docs into reference files and link them, e.g. <code>[reference/api.md](reference/api.md)</code>.</p>
+        </div>
+      </div>
+
+      <div class="panel stack">
+        <div class="files-head">
+          <h2>Extra files</h2>
+          <div class="actions">
+            <button type="button" class="small" id="add-ref">+ Reference</button>
+            <button type="button" class="small" id="add-script">+ Script</button>
+            <button type="button" class="small" id="add-asset">+ Other</button>
+          </div>
+        </div>
+        <div class="stack" id="files" style="gap:8px"></div>
+      </div>
+    </section>
+
+    <aside class="panel right" aria-label="Output">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-checks" aria-selected="true" aria-controls="view-checks">Checks <span class="pill" id="checks-pill">0</span></button>
+        <button class="tab" role="tab" id="tab-preview" aria-selected="false" aria-controls="view-preview">SKILL.md</button>
+        <button class="tab" role="tab" id="tab-files" aria-selected="false" aria-controls="view-files">Folder</button>
+        <button class="tab" role="tab" id="tab-install" aria-selected="false" aria-controls="view-install">Install</button>
+      </div>
+
+      <div id="view-checks" role="tabpanel">
+        <div class="score">
+          <svg class="ring" viewBox="0 0 58 58" aria-hidden="true">
+            <circle class="track" cx="29" cy="29" r="24"></circle>
+            <circle class="val" id="ring-val" cx="29" cy="29" r="24" stroke-dasharray="0 151" transform="rotate(-90 29 29)"></circle>
+            <text id="ring-text" x="29" y="34" text-anchor="middle">0</text>
+          </svg>
+          <p><b id="score-title">Start writing</b><span id="score-sub">Checks update as you type.</span></p>
+        </div>
+        <div class="meter">
+          <div><b id="m-meta">0</b><span>tokens always loaded</span></div>
+          <div><b id="m-body">0</b><span>tokens when triggered</span></div>
+          <div><b id="m-files">0</b><span>tokens in extra files</span></div>
+        </div>
+        <ul class="checks" id="checks"></ul>
+      </div>
+
+      <div id="view-preview" role="tabpanel" hidden>
+        <pre class="preview" id="preview"></pre>
+      </div>
+
+      <div id="view-files" role="tabpanel" hidden>
+        <div class="tree" id="tree"></div>
+        <p class="hint" style="font-size:12.5px;color:var(--muted);margin:0">Claude reads SKILL.md when the skill triggers, and opens the other files only when SKILL.md points it there. Scripts run without being loaded into context.</p>
+      </div>
+
+      <div id="view-install" role="tabpanel" hidden class="install">
+        <h3>Claude Code (desktop app or terminal)</h3>
+        <ol>
+          <li>Unzip so the folder sits at <code id="path-user">~/.claude/skills/<span class="sk">my-skill</span>/SKILL.md</code></li>
+          <li>On Windows that is <code>%USERPROFILE%\.claude\skills\<span class="sk">my-skill</span>\</code></li>
+          <li>For one project only, use <code>.claude/skills/<span class="sk">my-skill</span>/</code> inside the project.</li>
+          <li>Start a new session. Claude picks it up automatically, or type <code>/<span class="sk">my-skill</span></code>.</li>
+        </ol>
+        <h3>claude.ai and the Claude apps</h3>
+        <ol>
+          <li>Open Settings → Capabilities and turn on Skills.</li>
+          <li>Choose Upload skill and pick the downloaded <code><span class="sk">my-skill</span>.zip</code>.</li>
+        </ol>
+        <h3>Claude API / Agent SDK</h3>
+        <p>Upload the zip through the Skills API, or put the folder in <code>.claude/skills/</code> of your agent's working directory.</p>
+        <h3>Test it</h3>
+        <p>Start a fresh chat and ask for the task the way you normally would, without naming the skill. If it doesn't trigger, add the words you used to the description.</p>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    Nib is a <a href="https://nicho-dev.vercel.app/tinta/" target="_blank" rel="noopener">Tinta Studio</a> tool. Rules based on Anthropic's <a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices" target="_blank" rel="noopener">skill authoring best practices</a>. Everything runs in your browser; drafts are kept only on this device.
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="application/json" id="tpl-data">/*__TEMPLATES__*/</script>
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const TEMPLATES = JSON.parse(document.getElementById("tpl-data").textContent);
+  const BLANK = { id: "blank", label: "Blank", blurb: "Start from nothing", name: "", description: "", body: "# \n\n## Workflow\n1. \n", files: [] };
+  TEMPLATES.unshift(BLANK);
+  const DRAFT_KEY = "tinta-nib-draft-v1";
+
+  let state = { tpl: "blank", name: "", description: "", body: "", files: [] };
+
+  /* ---------- storage (per-viewer convenience only) ---------- */
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch { return null; } },
+    set(v) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(v)); } catch {} },
+  };
+  let saveTimer;
+  const saveDraft = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.set(state), 400); };
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+
+  /* ---------- SKILL.md ---------- */
+  function yamlScalar(s) {
+    const v = s.replace(/\s*\n\s*/g, " ").trim();
+    if (v === "") return '""';
+    if (/[:#]\s|^[\s\-?:,\[\]{}#&*!|>'"%@`]|\s$|:$/.test(v) || /^(true|false|null|yes|no|~|\d[\d.]*)$/i.test(v)) {
+      return '"' + v.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+    }
+    return v;
+  }
+  const frontmatter = () => `---\nname: ${yamlScalar(state.name)}\ndescription: ${yamlScalar(state.description)}\n---\n`;
+  const skillMd = () => frontmatter() + "\n" + state.body.replace(/^\s*\n/, "").replace(/\s*$/, "\n");
+  const tokens = (s) => Math.ceil((s || "").length / 4);
+  const lineCount = (s) => (s ? s.replace(/\n$/, "").split("\n").length : 0);
+  const folderName = () => state.name.trim() || "my-skill";
+
+  /* ---------- checks ---------- */
+  function runChecks() {
+    const out = [];
+    const add = (level, title, detail) => out.push({ level, title, detail });
+    const name = state.name.trim();
+    const desc = state.description.trim();
+    const body = state.body;
+    const paths = state.files.map((f) => f.path.trim()).filter(Boolean);
+
+    // name
+    if (!name) add("fail", "Add a name", "Required. It becomes the folder name and the /command.");
+    else {
+      if (name.length > 64) add("fail", "Name is over 64 characters", `${name.length}/64.`);
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) add("fail", "Name has invalid characters", "Use lowercase letters, numbers and single hyphens only.");
+      if (/(claude|anthropic)/.test(name)) add("fail", "Name uses a reserved word", "Names cannot contain “claude” or “anthropic”.");
+      if (/^(helper|helpers|utils?|tools?|data|files|misc|stuff|skill)$/.test(name)) add("warn", "Name is too vague", "Say what it does, e.g. analyzing-spreadsheets.");
+      if (out.filter((c) => c.level !== "pass").length === 0) add("pass", "Name is valid", name);
+    }
+
+    // description
+    const before = out.length;
+    if (!desc) add("fail", "Add a description", "Claude uses it to decide when to load the skill. Without it, the skill never triggers.");
+    else {
+      if (desc.length > 1024) add("fail", "Description is over 1024 characters", `${desc.length}/1024. Move detail into the body.`);
+      if (/<[a-z/][^>]*>/i.test(desc)) add("fail", "Description contains XML/HTML tags", "Tags aren't allowed in the description.");
+      if (/^(i\b|i'm|i can|you\b|you can|we\b|let me|this skill (will )?help)/i.test(desc)) add("warn", "Write the description in third person", "Start with a verb: “Extracts…”, “Reviews…”. Not “I can…” or “You can…”.");
+      if (!/\b(use|used|trigger(s|ed)?|invoke)\b[^.]{0,30}\b(when|whenever|for|if)\b/i.test(desc)) add("warn", "Say when to use it", "Add a sentence like “Use when the user asks to…” with the words people type.");
+      if (desc.length < 60) add("warn", "Description is very short", "Short descriptions rarely trigger. Name the task, the inputs and the trigger words.");
+      const vague = desc.match(/\b(helps? with|various|stuff|things|anything|general purpose|all kinds)\b/i);
+      if (vague) add("warn", `Vague wording: “${vague[0]}”`, "Name the specific task and file types instead.");
+      if (out.length === before) add("pass", "Description says what and when", `${desc.length} characters, about ${tokens(desc)} tokens.`);
+    }
+
+    // body
+    const lines = lineCount(body);
+    const bodyText = body.replace(/^#\s*$/m, "").replace(/^##\s*Workflow\s*$/m, "").replace(/^1\.\s*$/m, "").trim();
+    if (!bodyText) add("fail", "Write the instructions", "The body tells Claude how to do the task.");
+    else if (lines > 500) add("fail", "Body is over 500 lines", `${lines} lines. Move details into reference files.`);
+    else if (lines > 300) add("warn", "Body is getting long", `${lines} lines. Under 500 is the limit; leaner triggers better.`);
+    else add("pass", "Body is a lean size", `${lines} lines, about ${tokens(body)} tokens when triggered.`);
+
+    const filler = body.match(/(you are an? (expert|helpful|world[- ]class)[^.\n]*|be (helpful|thorough|accurate|concise)\b|write (clean|good|high[- ]quality) code|follow best practices)/i);
+    if (filler) add("warn", "Cut generic filler", `“${filler[0].trim()}”. Claude already does this; spend the space on what it doesn't know.`);
+
+    const dated = body.match(/\b(as of (19|20)\d\d|currently|the latest version|right now|nowadays)\b/i);
+    if (dated) add("warn", "Time-sensitive wording", `“${dated[0]}” will go stale. State the fact, or put old ways under a “Legacy” heading.`);
+
+    // paths and links
+    const allText = [state.name, body, ...state.files.map((f) => f.path)].join("\n");
+    if (/[a-z0-9_-]\\[a-z0-9_.-]/i.test(body.replace(/```[\s\S]*?```/g, "")) || state.files.some((f) => f.path.includes("\\")))
+      add("fail", "Use forward slashes in paths", "Write reference/guide.md, not reference\\guide.md. Backslashes break on Mac and Linux.");
+
+    const linked = new Set();
+    const linkRe = /\]\(([^)\s#]+)(?:#[^)]*)?\)|`((?:reference|references|scripts|assets|templates|examples|docs)\/[^`\s]+)`/g;
+    let m;
+    while ((m = linkRe.exec(body))) {
+      const p = (m[1] || m[2] || "").replace(/^\.\//, "");
+      if (!p || /^[a-z]+:/i.test(p)) continue;
+      linked.add(p);
+    }
+    // also plain mentions like "scripts/foo.py"
+    state.files.forEach((f) => { const p = f.path.trim(); if (p && body.includes(p)) linked.add(p); });
+
+    const missing = [...linked].filter((p) => !paths.includes(p) && /\.[a-z0-9]+$/i.test(p) && !p.startsWith("out/") && !p.startsWith("src/") && !p.startsWith("public/"));
+    const knownDirs = /^(reference|references|scripts|assets|templates|examples|docs)\//;
+    missing.filter((p) => knownDirs.test(p)).forEach((p) => add("fail", `Linked file is missing: ${p}`, "Add it under Extra files, or fix the link."));
+
+    const orphans = paths.filter((p) => !linked.has(p));
+    orphans.forEach((p) => add("warn", `Not mentioned in SKILL.md: ${p}`, "Claude only opens files that SKILL.md points to. Link it and say when to read or run it."));
+
+    paths.filter((p) => p.split("/").length > 2).forEach((p) => add("warn", `Nested deeply: ${p}`, "Keep extra files one folder deep (reference/x.md) so Claude reads them fully."));
+
+    state.files.forEach((f) => {
+      const p = f.path.trim();
+      if (!p) { add("fail", "A file has no path", "Give every extra file a path like reference/notes.md."); return; }
+      if (p === "SKILL.md") add("fail", "Duplicate SKILL.md", "SKILL.md is generated from the fields above. Rename this file.");
+      if (/\.md$/i.test(p) && lineCount(f.content) > 100 && !/^#+\s*(contents|table of contents)/im.test(f.content))
+        add("warn", `Add a contents list to ${p}`, `${lineCount(f.content)} lines. Long references need a short table of contents at the top.`);
+      if (/\.md$/i.test(p) && /\]\((?!https?:)[^)]+\.md\)/.test(f.content))
+        add("warn", `${p} links to another reference`, "References that point to more references can be read only partly. Link everything from SKILL.md.");
+      if (/^scripts\//.test(p) && !/(usage|example|--help|argparse|process\.argv|\$1)/i.test(f.content))
+        add("warn", `Document how to run ${p}`, "Add a usage line at the top so Claude runs it correctly.");
+    });
+
+    if (paths.length && new Set(paths).size !== paths.length) add("fail", "Two files share a path", "Each extra file needs its own path.");
+    void allText;
+    return out;
+  }
+
+  /* ---------- render ---------- */
+  function renderChecks() {
+    const list = runChecks();
+    const order = { fail: 0, warn: 1, pass: 2 };
+    list.sort((a, b) => order[a.level] - order[b.level]);
+    const ul = $("#checks"); ul.textContent = "";
+    for (const c of list) {
+      const li = document.createElement("li"); li.className = c.level;
+      const ic = document.createElement("span"); ic.className = "ic"; ic.textContent = c.level === "pass" ? "✓" : c.level === "warn" ? "!" : "×";
+      ic.setAttribute("aria-label", c.level);
+      const tx = document.createElement("div"); tx.textContent = c.title;
+      if (c.detail) { const s = document.createElement("small"); s.textContent = c.detail; tx.appendChild(s); }
+      li.append(ic, tx); ul.appendChild(li);
+    }
+    const fails = list.filter((c) => c.level === "fail").length;
+    const warns = list.filter((c) => c.level === "warn").length;
+    const passes = list.filter((c) => c.level === "pass").length;
+    const score = Math.max(0, Math.round(100 - fails * 22 - warns * 7));
+    const C = 2 * Math.PI * 24;
+    $("#ring-val").setAttribute("stroke-dasharray", `${(score / 100) * C} ${C}`);
+    $("#ring-text").textContent = String(score);
+    $("#score-title").textContent = fails ? `${fails} to fix` : warns ? "Almost there" : "Ready to ship";
+    $("#score-sub").textContent = ` ${fails} errors · ${warns} warnings · ${passes} passed`;
+    const pill = $("#checks-pill");
+    pill.textContent = String(fails + warns);
+    pill.className = "pill" + (fails ? " bad" : warns ? " warn" : "");
+  }
+
+  function renderPreview() {
+    const pre = $("#preview"); pre.textContent = "";
+    const fm = document.createElement("span"); fm.className = "fm"; fm.textContent = frontmatter();
+    pre.append(fm, document.createTextNode(skillMd().slice(frontmatter().length)));
+  }
+
+  function renderTree() {
+    const tree = $("#tree"); tree.textContent = "";
+    const rows = [["dir", folderName() + "/"], ["", "  SKILL.md", `  ${lineCount(skillMd())} lines`]];
+    const sorted = state.files.map((f) => f.path.trim() || "(unnamed)").sort();
+    let lastDir = "";
+    for (const p of sorted) {
+      const parts = p.split("/");
+      if (parts.length > 1) {
+        const dir = parts.slice(0, -1).join("/");
+        if (dir !== lastDir) { rows.push(["dir", "  " + dir + "/"]); lastDir = dir; }
+        rows.push(["", "    " + parts[parts.length - 1]]);
+      } else rows.push(["", "  " + p]);
+    }
+    rows.forEach(([cls, text, note]) => {
+      const line = document.createElement("div");
+      const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = text; line.appendChild(s);
+      if (note) { const n = document.createElement("span"); n.className = "note"; n.textContent = note; line.appendChild(n); }
+      tree.appendChild(line);
+    });
+  }
+
+  function renderCounts() {
+    const nc = $("#name-count"); nc.textContent = `${state.name.length}/64`; nc.classList.toggle("over", state.name.length > 64);
+    const dc = $("#desc-count"); dc.textContent = `${state.description.length}/1024`; dc.classList.toggle("over", state.description.length > 1024);
+    const lc = lineCount(state.body); const bc = $("#body-count"); bc.textContent = `${lc}/500 lines`; bc.classList.toggle("over", lc > 500);
+    $("#m-meta").textContent = String(tokens(state.name + state.description) + 10);
+    $("#m-body").textContent = String(tokens(state.body));
+    $("#m-files").textContent = String(state.files.reduce((n, f) => n + (/^scripts\//.test(f.path) ? 0 : tokens(f.content)), 0));
+    document.querySelectorAll(".sk").forEach((el) => { el.textContent = folderName(); });
+  }
+
+  function refresh() { renderCounts(); renderChecks(); renderPreview(); renderTree(); saveDraft(); }
+
+  function renderFiles(openIndex) {
+    const box = $("#files"); box.textContent = "";
+    if (!state.files.length) {
+      const p = document.createElement("p"); p.className = "empty-files";
+      p.textContent = "No extra files. Add reference docs Claude reads only when needed, or scripts it runs.";
+      box.appendChild(p); return;
+    }
+    state.files.forEach((f, i) => {
+      const d = document.createElement("details"); d.className = "file"; if (i === openIndex) d.open = true;
+      const sum = document.createElement("summary");
+      const label = document.createElement("span"); label.textContent = f.path || "(unnamed file)";
+      const ln = document.createElement("span"); ln.className = "lines"; ln.textContent = `${lineCount(f.content)} lines`;
+      sum.append(label, ln);
+      const inner = document.createElement("div"); inner.className = "inner";
+      const row = document.createElement("div"); row.className = "row";
+      const pin = document.createElement("input"); pin.type = "text"; pin.className = "mono"; pin.id = `file-path-${i}`; pin.value = f.path; pin.setAttribute("aria-label", "File path"); pin.spellcheck = false;
+      const del = document.createElement("button"); del.type = "button"; del.className = "small ghost"; del.textContent = "Remove";
+      row.append(pin, del);
+      const ta = document.createElement("textarea"); ta.className = "mono"; ta.id = `file-body-${i}`; ta.value = f.content; ta.spellcheck = false; ta.setAttribute("aria-label", `Contents of ${f.path}`);
+      inner.append(row, ta); d.append(sum, inner); box.appendChild(d);
+      pin.addEventListener("input", () => { f.path = pin.value; label.textContent = f.path || "(unnamed file)"; refresh(); });
+      ta.addEventListener("input", () => { f.content = ta.value; ln.textContent = `${lineCount(f.content)} lines`; refresh(); });
+      del.addEventListener("click", () => { state.files.splice(i, 1); renderFiles(); refresh(); });
+    });
+  }
+
+  function renderTemplates() {
+    const box = $("#templates"); box.textContent = "";
+    TEMPLATES.forEach((t) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "tpl"; b.id = `tpl-${t.id}`;
+      b.setAttribute("aria-pressed", String(state.tpl === t.id));
+      const h = document.createElement("b"); h.textContent = t.label;
+      const s = document.createElement("small"); s.textContent = t.blurb;
+      b.append(h, s);
+      b.addEventListener("click", () => {
+        if (pendingTpl !== t.id && isDirty()) { pendingTpl = t.id; toast(`Click “${t.label}” again to replace your current skill.`); return; }
+        pendingTpl = null; loadTemplate(t);
+      });
+      box.appendChild(b);
+    });
+  }
+  let pendingTpl = null;
+  function isDirty() {
+    const cur = TEMPLATES.find((t) => t.id === state.tpl) || BLANK;
+    return state.name !== cur.name || state.description !== cur.description || state.body !== cur.body || JSON.stringify(state.files) !== JSON.stringify(cur.files);
+  }
+  function loadTemplate(t) {
+    state = { tpl: t.id, name: t.name, description: t.description, body: t.body, files: t.files.map((f) => ({ ...f })) };
+    syncInputs(); renderFiles(); renderTemplates(); refresh();
+  }
+  function syncInputs() { $("#name").value = state.name; $("#description").value = state.description; $("#body").value = state.body; }
+
+  /* ---------- inputs ---------- */
+  $("#name").addEventListener("input", (e) => { state.name = e.target.value; refresh(); });
+  $("#name").addEventListener("blur", (e) => {
+    const slug = e.target.value.toLowerCase().trim().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
+    if (slug !== state.name) { state.name = slug; e.target.value = slug; refresh(); }
+  });
+  $("#description").addEventListener("input", (e) => { state.description = e.target.value; refresh(); });
+  $("#body").addEventListener("input", (e) => { state.body = e.target.value; refresh(); });
+  $("#body").addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault(); const t = e.target, s = t.selectionStart;
+      t.setRangeText("  ", s, t.selectionEnd, "end"); state.body = t.value; refresh();
+    }
+  });
+  const addFile = (path, content) => { state.files.push({ path, content }); renderFiles(state.files.length - 1); refresh(); document.getElementById(`file-path-${state.files.length - 1}`)?.focus(); };
+  $("#add-ref").addEventListener("click", () => addFile(`reference/notes-${state.files.length + 1}.md`, "# Notes\n\n"));
+  $("#add-script").addEventListener("click", () => addFile(`scripts/run-${state.files.length + 1}.py`, '#!/usr/bin/env python3\n"""What this does.\n\nUsage: python scripts/run.py INPUT\n"""\nimport sys\n\n'));
+  $("#add-asset").addEventListener("click", () => addFile(`assets/template-${state.files.length + 1}.txt`, ""));
+
+  /* tabs */
+  const TABS = ["checks", "preview", "files", "install"];
+  TABS.forEach((id) => $(`#tab-${id}`).addEventListener("click", () => {
+    TABS.forEach((o) => { $(`#tab-${o}`).setAttribute("aria-selected", String(o === id)); $(`#view-${o}`).hidden = o !== id; });
+  }));
+
+  /* ---------- zip (store, no compression) ---------- */
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function makeZip(entries) {
+    const enc = new TextEncoder(); const d = new Date();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const chunks = [], central = []; let offset = 0;
+    for (const e of entries) {
+      const name = enc.encode(e.path), data = enc.encode(e.content), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(lh.buffer), name, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + data.length;
+    }
+    const cdSize = central.reduce((n, c) => n + c.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+  }
+  const skillEntries = () => {
+    const root = folderName();
+    return [{ path: `${root}/SKILL.md`, content: skillMd() }, ...state.files.filter((f) => f.path.trim()).map((f) => ({ path: `${root}/${f.path.trim().replace(/\\/g, "/").replace(/^\/+/, "")}`, content: f.content }))];
+  };
+  function blockingIssues() {
+    const fails = runChecks().filter((c) => c.level === "fail");
+    if (fails.length) { toast(`Fix first: ${fails[0].title}`); $("#tab-checks").click(); return true; }
+    return false;
+  }
+
+  /* ---------- host capabilities ---------- */
+  const inViewer = !!(window.claude && typeof window.claude.use === "function");
+  const downloadsP = inViewer ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+  const sampleP = inViewer ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
+
+  $("#btn-zip").addEventListener("click", async () => {
+    if (blockingIssues()) return;
+    const blob = makeZip(skillEntries()); const filename = `${folderName()}.zip`;
+    if (!inViewer) {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast(`Downloaded ${filename}`); return;
+    }
+    const dl = await downloadsP;
+    if (!dl) { toast("Downloads aren't available in this view. Use Copy SKILL.md instead."); return; }
+    try { await dl.save({ filename, data: blob }); toast(`Saved ${filename}`); }
+    catch (e) {
+      if (e && e.code === "declined") return;
+      toast(e && e.code === "rate_limited" ? "A save is already in progress. Try again in a moment." : "Couldn't save the file here. Use Copy SKILL.md instead.");
+    }
+  });
+
+  $("#btn-copy").addEventListener("click", () => {
+    const text = skillMd();
+    const fallback = () => { $("#tab-preview").click(); const r = document.createRange(); r.selectNodeContents($("#preview")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selected. Press Ctrl+C (or ⌘C) to copy."); };
+    try { navigator.clipboard.writeText(text).then(() => toast("SKILL.md copied"), fallback); } catch { fallback(); }
+  });
+
+  if (!inViewer && "showDirectoryPicker" in window) {
+    const btn = $("#btn-folder"); btn.hidden = false;
+    btn.addEventListener("click", async () => {
+      if (blockingIssues()) return;
+      let dir;
+      try { dir = await window.showDirectoryPicker({ id: "skills", mode: "readwrite" }); } catch { return; }
+      try {
+        for (const e of skillEntries()) {
+          const parts = e.path.split("/"); let d = dir;
+          for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p, { create: true });
+          const fh = await d.getFileHandle(parts[parts.length - 1], { create: true });
+          const w = await fh.createWritable(); await w.write(e.content); await w.close();
+        }
+        toast(`Saved ${folderName()}/ into ${dir.name}`);
+      } catch (err) { toast(`Couldn't write files: ${err.message}`); }
+    });
+  }
+
+  /* ---------- Claude drafting ---------- */
+  const RULES = `Rules for Agent Skills (follow exactly):
+- name: max 64 chars, lowercase letters, numbers and hyphens only, no "claude" or "anthropic". Prefer gerund form, e.g. "processing-invoices".
+- description: max 1024 chars, third person, starts with a verb, says WHAT it does and WHEN to use it ("Use when the user asks to ..."), includes the words users would type. No XML tags.
+- body: markdown, under 200 lines ideally. Only include what Claude would not already know: the user's process, conventions, exact commands, output format. No generic advice ("be thorough", "you are an expert").
+- Put long reference material in files under reference/ and link them from the body like [reference/x.md](reference/x.md), saying when to read each. One level deep only.
+- Put deterministic work (parsing, conversion, validation) in scripts/ with a usage line at the top; tell Claude in the body when to run them.
+- Use a short numbered workflow and a checklist where steps matter. Forward slashes in all paths.`;
+  const SHAPE = `Reply with only a JSON object: {"name": string, "description": string, "body": string, "files": [{"path": string, "content": string}]}. "body" is the SKILL.md content after the frontmatter. "files" may be empty.`;
+
+  let ctl = null;
+  function setBusy(busy, msg) {
+    $("#btn-draft").disabled = busy; $("#btn-trim").disabled = busy; $("#btn-stop").hidden = !busy;
+    $("#ai-status").textContent = msg || "";
+  }
+  function applyDraft(d) {
+    if (!d || typeof d !== "object") throw { code: "invalid_json" };
+    state = {
+      tpl: "ai",
+      name: String(d.name || "").slice(0, 64),
+      description: String(d.description || ""),
+      body: String(d.body || ""),
+      files: Array.isArray(d.files) ? d.files.filter((f) => f && f.path).slice(0, 12).map((f) => ({ path: String(f.path), content: String(f.content || "") })) : [],
+    };
+    syncInputs(); renderFiles(); renderTemplates(); refresh();
+  }
+  const errCopy = (e) => ({
+    not_granted: "Claude access wasn't allowed for this page.",
+    rate_limited: "Too many requests right now. Try again in a minute.",
+    invalid_json: "Claude's reply couldn't be read. Try again or simplify the idea.",
+    refused: "Claude declined that request. Try rewording the idea.",
+    prompt_too_large: "The skill is too large to send. Trim some files first.",
+    session_expired: "Your session expired. Sign in again.",
+  }[e && e.code] || "Something went wrong. Try again.");
+
+  async function ask(prompt, label) {
+    const sample = await sampleP; if (!sample) return;
+    ctl = new AbortController(); setBusy(true, `${label}… this can take up to a minute.`);
+    try {
+      const d = await sample.json(prompt, { signal: ctl.signal, cache: false });
+      applyDraft(d); setBusy(false, "Done. Review the checks on the right.");
+      $("#tab-checks").click();
+    } catch (e) {
+      if (e && e.code === "cancelled") { setBusy(false, "Stopped."); return; }
+      if (e && (e.code === "not_granted" || e.code === "sampling_disabled")) $("#ai").hidden = true;
+      setBusy(false, errCopy(e));
+    }
+  }
+  $("#btn-stop").addEventListener("click", () => ctl && ctl.abort());
+  $("#btn-draft").addEventListener("click", () => {
+    const idea = $("#ai-idea").value.trim();
+    if (idea.length < 12) { $("#ai-status").textContent = "Describe the skill in a sentence or two first."; $("#ai-idea").focus(); return; }
+    ask(`Write a new Agent Skill for Claude from this idea.\n\nIdea:\n${idea.slice(0, 6000)}\n\n${RULES}\n\n${SHAPE}`, "Drafting");
+  });
+  $("#btn-trim").addEventListener("click", () => {
+    const current = JSON.stringify({ name: state.name, description: state.description, body: state.body, files: state.files });
+    if (current.length > 200000) { $("#ai-status").textContent = "The skill is too large to send. Remove some files first."; return; }
+    ask(`Tighten this Agent Skill. Remove filler and anything Claude already knows, fix rule violations, move long sections from the body into reference files, and keep every concrete instruction, command, and user-specific rule. Do not invent new facts.\n\nCurrent skill (JSON):\n${current}\n\n${RULES}\n\n${SHAPE}`, "Trimming");
+  });
+  sampleP.then((s) => { if (s) $("#ai").hidden = false; });
+
+  /* ---------- boot ---------- */
+  const draft = store.get();
+  if (draft && typeof draft === "object" && "body" in draft) {
+    state = { tpl: draft.tpl || "blank", name: String(draft.name || ""), description: String(draft.description || ""), body: String(draft.body || ""), files: Array.isArray(draft.files) ? draft.files : [] };
+  } else {
+    const t = TEMPLATES.find((x) => x.id === "flipbook-pitch-videos") || BLANK;
+    state = { tpl: t.id, name: t.name, description: t.description, body: t.body, files: t.files.map((f) => ({ ...f })) };
+  }
+  syncInputs(); renderTemplates(); renderFiles(); refresh();
+})();
+</script>
