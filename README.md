@@ -107,11 +107,10 @@ Either path ends in the same editor, where the live checks show anything left to
 
 ## The Inkwell
 
-Nib comes with five ready-to-use skills. Each one is a real, installable skill and also a template in the app. Like everything from Tinta Studio, each tool is named after something on an ink-and-drafting desk and numbered like a drawing sheet.
+Nib comes with four ready-to-use skills. Each one is a real, installable skill and also a template in the app. Like everything from Tinta Studio, each tool is named after something on an ink-and-drafting desk and numbered like a drawing sheet.
 
 | Sheet | Skill | What it does | The name |
 |-------|-------|--------------|----------|
-| T-101 | **Flipbook** · `flipbook-pitch-videos` | Plans, animates and renders pitch and promo videos with Remotion, and edits footage with FFmpeg: storyboard, scene build, keyframe review, final MP4 | Ink drawings that move, frame by frame |
 | T-102 | **Redline** · `redline-code-review` | Reviews a diff against your team's checklist and reports issues by severity, with file and line references | The red marks on a draft |
 | T-103 | **Blotter** · `blotter-web-scraper` | Collects structured data from websites into CSV or JSON; checks robots.txt and waits between requests | Blotting paper soaks up ink; Blotter soaks up data |
 | T-104 | **Signature** · `signature-writing-voice` | Drafts emails, posts and messages in your own writing style | Your own hand, in ink |
@@ -160,8 +159,7 @@ Tinta-Nib/
 │   └── nib.html          # build output for publishing as a Claude artifact
 ├── site/
 │   └── index.html        # build output: standalone page for static hosting
-├── skills/               # the Inkwell: five installable Agent Skills
-│   ├── flipbook-pitch-videos/
+├── skills/               # the Inkwell: four installable Agent Skills (Nib's templates)
 │   ├── redline-code-review/
 │   ├── blotter-web-scraper/
 │   ├── signature-writing-voice/
@@ -198,4 +196,4 @@ Tinta-Nib/
 
 - [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) (Anthropic)
 - [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) (Anthropic Engineering)
-- [Remotion](https://www.remotion.dev/): React-based video creation used by Flipbook
+- [Remotion](https://www.remotion.dev/): React-based video creation

@@ -14,7 +14,6 @@ SKILLS = ROOT / "skills"
 
 # Display order, label and blurb for each template folder.
 META = {
-    "flipbook-pitch-videos": ("T-101 · Flipbook", "Pitch videos: Remotion + FFmpeg"),
     "redline-code-review": ("T-102 · Redline", "Code review in red ink"),
     "blotter-web-scraper": ("T-103 · Blotter", "Soaks up web data to CSV/JSON"),
     "signature-writing-voice": ("T-104 · Signature", "Drafts that sound like you"),

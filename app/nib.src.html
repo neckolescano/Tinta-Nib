@@ -972,7 +972,7 @@ footer a { color: var(--accent); }
   if (draft && typeof draft === "object" && "body" in draft) {
     state = { tpl: draft.tpl || "blank", name: String(draft.name || ""), description: String(draft.description || ""), body: String(draft.body || ""), files: Array.isArray(draft.files) ? draft.files : [] };
   } else {
-    const t = TEMPLATES.find((x) => x.id === "flipbook-pitch-videos") || BLANK;
+    const t = TEMPLATES.find((x) => x.id === "redline-code-review") || BLANK;
     state = { tpl: t.id, name: t.name, description: t.description, body: t.body, files: t.files.map((f) => ({ ...f })) };
   }
   syncInputs(); renderTemplates(); renderFiles(); refresh();

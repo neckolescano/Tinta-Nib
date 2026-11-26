@@ -5,3 +5,8 @@ out/
 .DS_Store
 Thumbs.db
 .claude/
+
+# Private Tinta Studio tools, kept off GitHub
+studio/
+# Video project: contains code from the private Flipbook skill
+video/
